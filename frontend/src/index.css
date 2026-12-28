@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { font-feature-settings: "cv11", "ss01"; }
+  :focus-visible { outline: 2px solid theme("colors.brand.500"); outline-offset: 2px; }
+  ::selection { background: theme("colors.spice.100"); }
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-ink-200 bg-white shadow-card; }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-ink-700; }
+  .input {
+    @apply block w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 shadow-sm
+           placeholder:text-ink-400 transition
+           focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10
+           disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500;
+  }
+  .input-error { @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/10; }
+  .th { @apply px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-500; }
+  .td { @apply px-4 py-3 align-middle text-sm; }
+  .sku { @apply font-mono text-[12px] tracking-tight text-ink-500; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

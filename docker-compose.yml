@@ -1,0 +1,47 @@
+# Local stack. Database only:      docker compose up -d db
+# Everything (db + api + web):     docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: catalogue_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-catalogue}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-catalogue}
+      POSTGRES_DB: ${POSTGRES_DB:-catalogue}
+    ports:
+      - "5544:5432"
+    volumes:
+      - catalogue_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-catalogue}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    container_name: catalogue_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-catalogue}:${POSTGRES_PASSWORD:-catalogue}@db:5432/${POSTGRES_DB:-catalogue}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-please-32chars}
+      CORS_ORIGINS: http://localhost:5174,http://127.0.0.1:5174
+      SEED_PASSWORD: ${SEED_PASSWORD:-Password@123}
+    ports:
+      - "8010:8000"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8010
+    container_name: catalogue_web
+    depends_on:
+      - api
+    ports:
+      - "5174:80"
+
+volumes:
+  catalogue_pgdata:
